@@ -45,6 +45,20 @@ public class KafkaDiscoveryClient {
      * @param debugEnabled whether to enable debug logging and interceptors
      */
     public KafkaDiscoveryClient(String discoveryServiceUrl, boolean debugEnabled) {
+        this(discoveryServiceUrl, debugEnabled, defaultToken());
+    }
+
+    private static String defaultToken() {
+        String t = System.getProperty("discovery.api.token");
+        return t != null ? t : System.getenv("DISCOVERY_API_TOKEN");
+    }
+
+    /**
+     * Creates a discovery client that authenticates with the given bearer token.
+     *
+     * @param bearerToken API token for the discovery service (may be null)
+     */
+    public KafkaDiscoveryClient(String discoveryServiceUrl, boolean debugEnabled, String bearerToken) {
         this.debugEnabled = debugEnabled;
         
         RestClientConfig config = RestClientConfig.builder()
@@ -53,6 +67,7 @@ public class KafkaDiscoveryClient {
             .readTimeout(Duration.ofSeconds(10))
             .maxRetries(2)
             .retryDelay(Duration.ofMillis(500))
+            .bearerToken(bearerToken)
             .build();
         
         this.metadataService = new RestKafkaMetadataService(config);

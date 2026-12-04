@@ -1,6 +1,7 @@
 package com.example.kafka.discovery.common;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonProperty.Access;
 import java.util.List;
 import java.util.Map;
 
@@ -26,16 +27,18 @@ public record TopicMetadata(
     
     /**
      * Represents security configuration for connecting to a topic.
+     * Password fields are write-only: they are never serialized into discovery responses;
+     * clients must obtain them from their own secret store.
      */
     public record SecurityConfig(
         SecurityProtocol protocol,
         String keystorePath,
-        String keystorePassword,
+        @JsonProperty(access = Access.WRITE_ONLY) String keystorePassword,
         String truststorePath,
-        String truststorePassword,
+        @JsonProperty(access = Access.WRITE_ONLY) String truststorePassword,
         String saslMechanism,
         String saslUsername,
-        String saslPassword,
+        @JsonProperty(access = Access.WRITE_ONLY) String saslPassword,
         Map<String, String> additionalSecurityProps
     ) {
         

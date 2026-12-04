@@ -23,14 +23,53 @@ public class BrokerDiscoveryService {
     private final TopicMetadataStore metadataStore;
     private final ObjectMapper objectMapper;
     private final int port;
+    private final String apiToken;
     private boolean running = false;
-    
+
+    /** System property / env var holding the API token. */
+    public static final String TOKEN_PROPERTY = "discovery.api.token";
+    public static final String TOKEN_ENV = "DISCOVERY_API_TOKEN";
+    /** Explicit local-dev opt-in (off by default) that disables authentication. */
+    public static final String INSECURE_PROPERTY = "discovery.insecure.dev";
+    public static final String INSECURE_ENV = "DISCOVERY_INSECURE_DEV";
+
+    /**
+     * Creates a service whose API token is read from the {@code discovery.api.token}
+     * system property or {@code DISCOVERY_API_TOKEN} env var. If none is set, {@link #start()}
+     * refuses to start unless local-dev insecure mode is explicitly enabled.
+     */
     public BrokerDiscoveryService(int port) {
+        this(port, configured(TOKEN_PROPERTY, TOKEN_ENV));
+    }
+
+    /**
+     * @param apiToken bearer token required on all endpoints except /health; null/blank means
+     *                 "not configured" (start fails unless insecure dev mode is opted into)
+     */
+    public BrokerDiscoveryService(int port, String apiToken) {
+        this.apiToken = (apiToken == null || apiToken.isBlank()) ? null : apiToken;
         this.port = port;
         this.metadataStore = new TopicMetadataStore();
         this.objectMapper = new ObjectMapper();
     }
     
+    private static String configured(String prop, String env) {
+        String v = System.getProperty(prop);
+        return v != null ? v : System.getenv(env);
+    }
+
+    private static boolean insecureDevEnabled() {
+        String v = configured(INSECURE_PROPERTY, INSECURE_ENV);
+        return "true".equalsIgnoreCase(v);
+    }
+
+    private boolean tokenMatches(String header) {
+        if (header == null || !header.startsWith("Bearer ")) return false;
+        byte[] given = header.substring(7).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] expected = apiToken.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        return java.security.MessageDigest.isEqual(given, expected);
+    }
+
     /**
      * Starts the broker discovery service.
      */
@@ -39,20 +78,25 @@ public class BrokerDiscoveryService {
             throw new IllegalStateException("Service is already running");
         }
         
+        final boolean authEnabled = apiToken != null;
+        if (!authEnabled) {
+            if (!insecureDevEnabled()) {
+                throw new IllegalStateException("No API token configured: set " + TOKEN_ENV + " (or -D"
+                    + TOKEN_PROPERTY + ") or, for local development only, " + INSECURE_ENV + "=true");
+            }
+            logger.warn("INSECURE DEV MODE: discovery API authentication is disabled");
+        }
+
         port(port);
-        
-        // Configure CORS for cross-origin requests
+
+        // No CORS headers are emitted: cross-origin browser access is not supported.
         before((request, response) -> {
-            response.header("Access-Control-Allow-Origin", "*");
-            response.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-            response.header("Access-Control-Allow-Headers", "Content-Type, Authorization, Accept");
             response.type("application/json");
-        });
-        
-        // Handle preflight OPTIONS requests
-        options("/*", (request, response) -> {
-            response.status(200);
-            return "";
+            if (authEnabled && !"/health".equals(request.pathInfo())
+                    && !tokenMatches(request.headers("Authorization"))) {
+                response.header("WWW-Authenticate", "Bearer");
+                halt(401, json(Map.of("error", "Unauthorized")));
+            }
         });
         
         // Health check endpoint

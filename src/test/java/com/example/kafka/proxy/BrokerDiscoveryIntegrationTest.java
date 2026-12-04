@@ -23,11 +23,12 @@ public class BrokerDiscoveryIntegrationTest {
     private static BrokerDiscoveryService discoveryService;
     private static RestKafkaMetadataService restMetadataService;
     private static final int TEST_PORT = 9876;
+    private static final String TOKEN = "test-token";
     
     @BeforeAll
     static void startServices() throws InterruptedException {
         // Start the discovery service
-        discoveryService = new BrokerDiscoveryService(TEST_PORT);
+        discoveryService = new BrokerDiscoveryService(TEST_PORT, TOKEN);
         discoveryService.start();
         
         // Wait longer for the service to fully start (server startup can take time)
@@ -36,6 +37,7 @@ public class BrokerDiscoveryIntegrationTest {
         // Create REST client configuration
         RestClientConfig config = RestClientConfig.builder()
             .baseUrl("http://localhost:" + TEST_PORT)
+            .bearerToken(TOKEN)
             .connectTimeout(Duration.ofSeconds(5))
             .readTimeout(Duration.ofSeconds(10))
             .build();
@@ -157,7 +159,7 @@ public class BrokerDiscoveryIntegrationTest {
         assertFalse(restMetadataService.isHealthy(), "Service should be unhealthy when stopped");
         
         // Restart for other tests
-        discoveryService = new BrokerDiscoveryService(TEST_PORT);
+        discoveryService = new BrokerDiscoveryService(TEST_PORT, TOKEN);
         discoveryService.start();
         
         // Wait longer for restart
