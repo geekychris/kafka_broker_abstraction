@@ -1,0 +1,4 @@
+com/example/kafka/proxy/BrokerDiscoveryIntegrationTest.class
+com/example/kafka/proxy/DiscoveryApiDefaultsAreHermeticTest.class
+com/example/kafka/proxy/DiscoveryApiUnauthenticatedAccessTest.class
+com/example/kafka/proxy/DiscoveryApiSecretsTest.class

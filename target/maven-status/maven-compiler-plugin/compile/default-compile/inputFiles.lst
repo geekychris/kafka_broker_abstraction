@@ -1,0 +1,16 @@
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/common/ConsumerInterceptor.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/common/interceptors/LoggingProducerInterceptor.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/common/TopicMetadata.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/server/DiscoveryServerApplication.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/client/KafkaDiscoveryProducer.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/common/KafkaMetadataService.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/examples/FullIntegrationExample.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/client/RestKafkaMetadataService.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/client/RestClientConfig.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/client/KafkaDiscoveryConsumer.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/server/TopicMetadataStore.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/common/interceptors/MessageAugmentationProducerInterceptor.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/common/ProducerInterceptor.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/common/interceptors/LoggingConsumerInterceptor.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/client/KafkaDiscoveryClient.java
+/workspace/kafka_broker_abstraction/src/main/java/com/example/kafka/discovery/server/BrokerDiscoveryService.java
