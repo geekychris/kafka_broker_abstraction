@@ -136,8 +136,8 @@ public class TopicMetadataStore {
                 new TopicMetadata.BrokerInfo(12, "kafka-prod-3.example.com", 9092, false)
             ),
             TopicMetadata.SecurityConfig.ssl(
-                "/etc/kafka/certs/client.keystore.jks", "keystorepass",
-                "/etc/kafka/certs/client.truststore.jks", "truststorepass"
+                "/etc/kafka/certs/client.keystore.jks", null,
+                "/etc/kafka/certs/client.truststore.jks", null
             ),
             Map.of("replication.factor", "3", "min.insync.replicas", "2", "cleanup.policy", "compact")
         );

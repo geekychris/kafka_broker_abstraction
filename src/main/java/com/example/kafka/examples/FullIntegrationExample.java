@@ -26,6 +26,8 @@ import java.util.concurrent.Future;
  * 5. Demonstrating interceptors and debugging features
  */
 public class FullIntegrationExample {
+    // Demo-only token for the in-process example server; real deployments use DISCOVERY_API_TOKEN.
+    private static final String EXAMPLE_TOKEN = "example-only-token";
     
     private static final Logger logger = LoggerFactory.getLogger(FullIntegrationExample.class);
     private static final int DISCOVERY_SERVICE_PORT = 8080;
@@ -41,7 +43,7 @@ public class FullIntegrationExample {
             // STEP 1: Start Discovery Service
             // =================================
             logger.info("=== Starting Broker Discovery Service ===");
-            discoveryService = new BrokerDiscoveryService(DISCOVERY_SERVICE_PORT);
+            discoveryService = new BrokerDiscoveryService(DISCOVERY_SERVICE_PORT, EXAMPLE_TOKEN);
             discoveryService.start();
             
             // Wait for service to fully start
@@ -51,7 +53,7 @@ public class FullIntegrationExample {
             // STEP 2: Create Discovery Client
             // =================================
             logger.info("=== Creating Discovery Client ===");
-            discoveryClient = new KafkaDiscoveryClient(DISCOVERY_SERVICE_URL, true); // Enable debug mode
+            discoveryClient = new KafkaDiscoveryClient(DISCOVERY_SERVICE_URL, true, EXAMPLE_TOKEN); // Enable debug mode
             
             // Verify client can connect to discovery service
             if (!discoveryClient.isServiceHealthy()) {

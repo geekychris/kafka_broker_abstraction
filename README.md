@@ -68,7 +68,8 @@ This will start:
 ### 2. Run the Server Application
 
 ```bash
-# Start the discovery server
+# Start the discovery server (requires an API token; clients send it as 'Authorization: Bearer <token>')
+export DISCOVERY_API_TOKEN=change-me
 mvn exec:java -Dexec.mainClass="com.example.kafka.discovery.server.DiscoveryServerApplication"
 
 # Or with custom port
@@ -355,3 +356,10 @@ Enable debug logging by adding to your logback configuration:
 ## License
 
 This project is part of the Kafka proxy integration examples.
+
+## Security
+
+- The discovery API requires `Authorization: Bearer <token>` on every endpoint except `/health`. Configure the token with `DISCOVERY_API_TOKEN` (or `-Ddiscovery.api.token`). Without a token the server refuses to start.
+- Local-dev opt-in (off by default): `DISCOVERY_INSECURE_DEV=true` (or `-Ddiscovery.insecure.dev=true`) disables authentication.
+- Responses never include keystore, truststore or SASL passwords. Clients must supply `ssl.keystore.password`, `ssl.truststore.password` etc. from their own secret store via the properties passed to the producer/consumer.
+- No CORS headers are emitted.

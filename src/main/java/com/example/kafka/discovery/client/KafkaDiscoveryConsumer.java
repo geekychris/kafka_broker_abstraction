@@ -358,12 +358,17 @@ public class KafkaDiscoveryConsumer<K, V> implements Consumer<K, V> {
         
         if (secConfig.keystorePath() != null) {
             props.setProperty("ssl.keystore.location", secConfig.keystorePath());
-            props.setProperty("ssl.keystore.password", secConfig.keystorePassword());
+            // Passwords are never served by discovery; they come from the caller's own properties.
+            if (secConfig.keystorePassword() != null) {
+                props.setProperty("ssl.keystore.password", secConfig.keystorePassword());
+            }
         }
         
         if (secConfig.truststorePath() != null) {
             props.setProperty("ssl.truststore.location", secConfig.truststorePath());
-            props.setProperty("ssl.truststore.password", secConfig.truststorePassword());
+            if (secConfig.truststorePassword() != null) {
+                props.setProperty("ssl.truststore.password", secConfig.truststorePassword());
+            }
         }
         
         if (secConfig.saslMechanism() != null) {
