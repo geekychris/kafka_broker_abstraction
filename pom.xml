@@ -94,6 +94,19 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.2</version>
+                <configuration>
+                    <!-- KAFKABRK-3: tests must not depend on the ambient environment. Pin the
+                         discovery auth settings so a dev shell / CI agent with
+                         DISCOVERY_INSECURE_DEV=true or DISCOVERY_API_TOKEN set cannot change verdicts. -->
+                    <environmentVariables>
+                        <DISCOVERY_INSECURE_DEV>false</DISCOVERY_INSECURE_DEV>
+                        <DISCOVERY_API_TOKEN></DISCOVERY_API_TOKEN>
+                    </environmentVariables>
+                    <systemPropertyVariables>
+                        <discovery.insecure.dev>false</discovery.insecure.dev>
+                        <discovery.api.token></discovery.api.token>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
         </plugins>
     </build>

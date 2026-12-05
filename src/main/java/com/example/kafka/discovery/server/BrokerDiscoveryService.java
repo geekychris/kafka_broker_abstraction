@@ -131,6 +131,9 @@ public class BrokerDiscoveryService {
     public void stop() {
         if (running) {
             spark.Spark.stop();
+            // Spark's stop is asynchronous; wait so an immediate start() (restart, or another
+            // service in the same JVM) does not fail with "must be done before route mapping".
+            spark.Spark.awaitStop();
             running = false;
             logger.info("Broker Discovery Service stopped");
         }
