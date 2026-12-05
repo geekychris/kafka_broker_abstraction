@@ -1,0 +1,3 @@
+/workspace/kafka_broker_abstraction/src/test/java/com/example/kafka/proxy/DiscoveryApiUnauthenticatedAccessTest.java
+/workspace/kafka_broker_abstraction/src/test/java/com/example/kafka/proxy/BrokerDiscoveryIntegrationTest.java
+/workspace/kafka_broker_abstraction/src/test/java/com/example/kafka/proxy/DiscoveryApiSecretsTest.java
