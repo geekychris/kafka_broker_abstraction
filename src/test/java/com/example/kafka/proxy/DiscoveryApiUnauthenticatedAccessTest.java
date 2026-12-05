@@ -25,11 +25,21 @@ public class DiscoveryApiUnauthenticatedAccessTest {
     @BeforeAll
     static void start() {
         try {
-            service = new BrokerDiscoveryService(PORT);
+            // Explicit dummy token: the service really starts, so the tests below cannot pass
+            // vacuously (KAFKABRK-3) and do not depend on ambient env.
+            service = new BrokerDiscoveryService(PORT, "dummy-test-token");
             service.start();
-        } catch (RuntimeException e) {
-            service = null; // refusing to start without a token is also a safe outcome
+            Thread.sleep(500);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
+    }
+
+    @Test
+    void authenticatedTopicListIsAllowed() throws Exception {
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://localhost:" + PORT + "/api/topics"))
+            .header("Authorization", "Bearer dummy-test-token").GET().build();
+        assertEquals(200, HTTP.send(req, HttpResponse.BodyHandlers.ofString()).statusCode());
     }
 
     @AfterAll
@@ -45,7 +55,7 @@ public class DiscoveryApiUnauthenticatedAccessTest {
 
     @Test
     void unauthenticatedTopicListIsRefused() throws Exception {
-        if (service == null) return;
+        assertNotNull(service);
         int status = send("GET", "/api/topics").statusCode();
         assertTrue(status == 401 || status == 403,
             "unauthenticated GET /api/topics must be refused but returned " + status);
@@ -53,7 +63,7 @@ public class DiscoveryApiUnauthenticatedAccessTest {
 
     @Test
     void unauthenticatedAdminDeleteIsRefused() throws Exception {
-        if (service == null) return;
+        assertNotNull(service);
         int status = send("DELETE", "/api/admin/topics").statusCode();
         assertTrue(status == 401 || status == 403,
             "unauthenticated DELETE /api/admin/topics must be refused but returned " + status);
@@ -61,7 +71,7 @@ public class DiscoveryApiUnauthenticatedAccessTest {
 
     @Test
     void noWildcardCors() throws Exception {
-        if (service == null) return;
+        assertNotNull(service);
         HttpResponse<String> r = send("GET", "/api/topics");
         assertNotEquals("*", r.headers().firstValue("Access-Control-Allow-Origin").orElse(null),
             "Access-Control-Allow-Origin must not be *");
