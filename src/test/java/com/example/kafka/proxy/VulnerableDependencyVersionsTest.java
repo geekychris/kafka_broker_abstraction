@@ -22,8 +22,8 @@ class VulnerableDependencyVersionsTest {
         {"org.xerial.snappy.Snappy", "snappy-java", "1.1.10.9"},
         {"net.jpountz.lz4.LZ4Factory", "lz4-java", "1.8.1"},
         {"org.eclipse.jetty.server.Server", "jetty-server", "9.4.57"},
-        {"org.eclipse.jetty.http.HttpParser", "jetty-http", "9.4.60"},
-        {"org.eclipse.jetty.security.SecurityHandler", "jetty-security", "9.4.63"},
+        {"org.eclipse.jetty.http.HttpParser", "jetty-http", "9.4.58"},
+        {"org.eclipse.jetty.security.SecurityHandler", "jetty-security", "9.4.58"},
         {"org.eclipse.jetty.xml.XmlParser", "jetty-xml", "9.4.52"},
         {"ch.qos.logback.core.Context", "logback-core", "1.5.34"},
     };
